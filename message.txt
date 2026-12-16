@@ -1,0 +1,1081 @@
+گذارش پروژه :
+# گزارش جامع پروژه Education Marketplace
+
+**تاریخ:** ۱۶ دسامبر ۲۰۲۶
+**نسخه گزارش:** ۱.۰
+**وضعیت پروژه:** مرحله طراحی و مستندسازی — پیش از پیاده‌سازی
+
+---
+
+## ۱. خلاصه مدیریتی
+
+### ۱.۱. هویت پروژه
+
+**Education Marketplace** یک اکوسیستم جامع آموزش دیجیتال است که هدف آن ساخت بازارچه‌ای فراتر از فروش ساده دوره است. در این پلتفرم، کاربران می‌توانند هم‌زمان نقش دانشجو، مدرس و تولیدکننده محتوای آموزشی داشته باشند.
+
+| موضوع | تصمیم |
+|-------|-------|
+| نام پروژه | Education Marketplace |
+| نوع محصول | اکوسیستم و بازارچه جامع آموزش |
+| بازار آغازین | ایران |
+| چشم‌انداز | توسعه بین‌المللی |
+| مدل توسعه | Greenfield — ساخت کاملاً جدید |
+| اولین پلتفرم | Windows Desktop |
+| پلتفرم‌های آینده | Web، Android، iOS، Tablet |
+| معماری | Modular Monolith |
+| ارتباط با سرور | Online-first |
+| نوع عرضه | مرحله‌ای |
+| معماری محصولات | چندمحصولی از ابتدا |
+| نسخه MVP | تمرکز بر دوره آموزشی |
+
+### ۱.۲. وضعیت کلی پیشرفت
+
+| مرحله | وضعیت | برآورد پیشرفت |
+|-------|-------|---------------|
+| طراحی محصول و محدوده MVP | تثبیت‌شده | ~۹۵٪ |
+| معماری کلان | تثبیت‌شده | ~۹۰٪ |
+| اصول مالی و دفترکل | تثبیت‌شده در سطح قرارداد | ~۸۰٪ |
+| Schema داده (Prisma) | پیش‌نویس R3؛ اعتبارسنجی‌نشده | ~۶۰٪ |
+| قرارداد یکپارچه T1–T6 | پیش‌نویس R3.2.2؛ نیازمند ممیزی نهایی | ~۷۵٪ |
+| Schema-Impact Register | پیش‌نویس SI-01 تا SI-16 | ~۵۰٪ |
+| SQL Migrationها | آغاز نشده | ~۰٪ |
+| آزمون PostgreSQL | آغاز نشده | ~۰٪ |
+| اسناد API / Security / Roadmap / Arena | تدوین نشده | ~۱۰٪ |
+| پیاده‌سازی Backend / Desktop | آغاز نشده | ~۰٪ |
+
+**برآورد کلی پروژه:** حدود **۱۵–۲۰٪** پیشرفت (شامل طراحی، مستندسازی، و کارهای آغازنشده).
+
+### ۱.۳. وضعیت اجرایی
+
+| کنترل | وضعیت |
+|-------|-------|
+| Schema R3 | **بدون تغییر** |
+| Prisma Validation | **انجام نشده** |
+| Prisma Generate | **انجام نشده** |
+| SQL Migration | **انجام نشده** |
+| PostgreSQL Testing | **انجام نشده** |
+| Broker Integration Testing | **انجام نشده** |
+| Freeze Approval | **صادر نشده** |
+| Production Approval | **صادر نشده** |
+
+### ۱.۴. سه مانع فنی باز
+
+| # | مانع | وضعیت |
+|---|------|-------|
+| ۱ | **PLP (Publication Linearization Point)** — اثبات قابلیت واقعی Gateway/Broker برای جلوگیری از انتشار دیرهنگام ناشر قدیمی | **BLOCKED** |
+| ۲ | **Sequence Conformance** — ناسازگاری قرارداد با Schema R3 فعلی | **BLOCKED** |
+| ۳ | **Physical Lock Graph** — نیازمند استخراج از Schema و SQL واقعی | **BLOCKED** |
+
+---
+
+## ۲. چشم‌انداز و هویت محصول
+
+### ۲.۱. سه گروه اصلی کاربر
+
+**دانشجو:**
+- خرید و مشاهده محصولات آموزشی
+- شرکت در دوره‌ها
+- ساخت فلش‌کارت و ابزارهای شخصی
+- ثبت یادداشت و نشانک
+- شرکت در آزمون‌ها و تمرین‌ها
+- مشاهده پیشرفت یادگیری
+- دریافت امتیاز و پاداش
+
+**مدرس:**
+- درخواست تبدیل‌شدن به مدرس
+- ساخت دوره و محتوای آموزشی
+- مدیریت محصولات
+- مشاهده آمار فروش
+- مدیریت دانشجویان
+- مشاهده درآمد و تسویه‌ها
+- دریافت بازخورد و ارزیابی
+
+**مدیر:**
+- مدیریت کاربران و نقش‌ها
+- بررسی و تأیید مدرس‌ها
+- بازبینی و انتشار محصولات
+- نظارت بر سفارش‌ها و پرداخت‌ها
+- مدیریت درآمد و تسویه
+- کنترل تخلفات و نظرات
+- مدیریت نسخه‌ها و تنظیمات پلتفرم
+
+**نکته مهم:** یک کاربر می‌تواند هم‌زمان دانشجو و مدرس باشد؛ نقش‌ها هویت‌های جداگانه و حساب‌های مستقل ایجاد نمی‌کنند.
+
+### ۲.۲. امکانات و قابلیت‌های چشم‌انداز محصول
+
+این فهرست، چشم‌انداز بلندمدت است و به معنی پیاده‌سازی همه موارد در MVP نیست.
+
+**هویت و حساب کاربری:** ثبت‌نام و ورود، بازیابی حساب، تأیید شماره تلفن یا ایمیل، پروفایل کاربری، مدیریت نشست‌ها و دستگاه‌ها، نقش‌های چندگانه، مجوزهای دسترسی، سوابق فعالیت‌های حساس.
+
+**بازارچه آموزشی:** فهرست محصولات، دسته‌بندی و زیر‌دسته‌بندی، جست‌وجو و فیلتر، صفحه جزئیات محصول، صفحه اختصاصی مدرس، پیش‌نمایش محتوا، امتیازدهی و نظرات، علاقه‌مندی‌ها، تخفیف و پیشنهادهای فروش، سبد خرید و سفارش.
+
+**Teacher Studio و ابزار ساخت محتوا:** بلوک‌های محتوایی (متن، تصویر، ویدئو، صوت، PDF، فایل قابل دانلود، کد برنامه‌نویسی، سؤال و آزمون، تمرین، لینک خارجی، نکته آموزشی، هشدار و توضیح تکمیلی). محتوا باید قابلیت پیش‌نویس، ویرایش، نسخه‌بندی، ارسال برای بررسی و انتشار داشته باشد.
+
+**موتور یادگیری:** پخش محتوای آموزشی، ادامه یادگیری از محل توقف، ثبت میزان پیشرفت، نشانک‌گذاری، یادداشت شخصی، آزمون و تمرین، مسیر یادگیری، برنامه‌ریزی مطالعه، فلش‌کارت، مرور فاصله‌دار (Spaced Repetition).
+
+**ابزارهای شخصی یادگیری:** فلش‌کارت، جدول، آزمون، جزوه، یادداشت، مجموعه تمرین، ابزارهای مرور و یادگیری. این موضوع یکی از تفاوت‌های مهم پروژه با یک فروشگاه معمولی دوره آموزشی است.
+
+**سیستم امتیاز و تشویق:** XP و امتیاز تجربه، سکه و اعتبار، مأموریت‌ها، چالش‌ها، نشان‌ها و دستاوردها، زنجیره فعالیت روزانه، فروشگاه پاداش، رتبه‌بندی کاربران، سیستم تشخیص تقلب.
+
+**مدیریت و کنترل:** مدیریت کاربران، مدیریت مدرس‌ها، بررسی محتوا، نظارت بر سفارش‌ها، بازپرداخت، مدیریت درآمد، مدیریت تسویه‌ها، نظارت بر نظرات، اعلان‌ها، گزارش‌های مدیریتی، کنترل نسخه‌های برنامه، تنظیمات از راه دور.
+
+---
+
+## ۳. معماری فنی
+
+### ۳.۱. فناوری‌های پیشنهادی
+
+| بخش | فناوری |
+|-----|--------|
+| Desktop | Tauri 2 |
+| Frontend | React |
+| زبان | TypeScript |
+| UI Styling | Tailwind CSS |
+| Backend | Node.js + NestJS |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| API | REST + OpenAPI |
+| تست | Unit / Integration / E2E |
+| استقرار Backend | Docker + Linux |
+| مدیریت کد | Git |
+| ساختار پروژه | Monorepo |
+
+**نکته:** این‌ها انتخاب‌های معماری فعلی هستند؛ نسخه دقیق ابزارها باید در مرحله Foundation با بررسی محیط واقعی تثبیت شود.
+
+### ۳.۲. چرا Modular Monolith؟
+
+به‌جای ساخت چندین سرویس مستقل از ابتدا، سیستم در یک Backend واحد ساخته می‌شود که ماژول‌های داخلی مستقل دارد.
+
+**مزایا:**
+- هزینه نگهداری کمتر
+- توسعه سریع‌تر
+- اشکال‌زدایی ساده‌تر
+- تراکنش‌های مطمئن‌تر
+- وابستگی زیرساختی کمتر
+- امکان جداسازی ماژول‌ها در آینده
+
+**اصل مهم:** چندپلتفرمی بودن به معنی ساخت همه نسخه‌ها از روز اول نیست. Backend و قراردادهای API مستقل طراحی می‌شوند تا کلاینت‌های بعدی بتوانند به همان زیرساخت متصل شوند.
+
+### ۳.۳. ساختار منطقی ماژول‌ها
+
+| ماژول | مسئولیت |
+|-------|---------|
+| Identity & Access | ورود، احراز هویت و مجوزها |
+| User & Profile | اطلاعات کاربر |
+| Teacher Management | وضعیت مدرس و درخواست‌ها |
+| Marketplace | نمایش و جست‌وجوی محصولات |
+| Product Management | مدیریت محصول عمومی |
+| Course Builder | ساخت و ویرایش دوره |
+| Content Versioning | نسخه‌بندی محتوا |
+| Content Review | بررسی و انتشار |
+| Learning Engine | یادگیری و پیشرفت |
+| Assessment | آزمون و تمرین |
+| Media & Files | مدیریت فایل و رسانه |
+| Commerce | سبد خرید و سفارش |
+| Payment | پرداخت و بازپرداخت |
+| Entitlement | مجوز دسترسی |
+| Wallet & Ledger | حسابداری و اعتبار |
+| Revenue & Settlement | درآمد و تسویه مدرس |
+| Gamification | پاداش و امتیاز |
+| Administration | مدیریت کل سیستم |
+| Notification | اعلان‌ها |
+| Reporting | گزارش و تحلیل |
+| Audit & Security | ثبت و نظارت امنیتی |
+| Feature Management | کنترل قابلیت‌ها و تنظیمات |
+
+همه این بخش‌ها در ابتدا داخل یک Modular Monolith قرار می‌گیرند.
+
+### ۳.۴. تصمیم چندمحصولی
+
+**تصمیم قطعی:** مدل چندمحصولی از ابتدا انتخاب شده است. یعنی از نظر ساختار فنی، محصول آموزشی نباید فقط معادل دوره آموزشی باشد.
+
+مدل عمومی `Product` از ابتدا ایجاد می‌شود، اما نسخه اول تنها دوره آموزشی را به‌طور کامل عرضه می‌کند.
+
+| نوع محصول | وضعیت |
+|-----------|-------|
+| دوره آموزشی (Course) | MVP |
+| کتاب الکترونیکی (E-Book) | آینده |
+| جزوه و سند (Document) | آینده |
+| بسته منابع آموزشی (Resource Pack) | آینده |
+| بسته ترکیبی (Bundle) | آینده |
+
+**اصول معماری:**
+- اطلاعات عمومی محصول در `Product` نگهداری می‌شود.
+- اطلاعات اختصاصی دوره در ماژول Course قرار می‌گیرد.
+- سفارش، پرداخت، قیمت و مجوز دسترسی تا حد ممکن مستقل از نوع محصول طراحی می‌شوند.
+- اضافه‌شدن نوع جدید محصول نباید نیازمند بازنویسی سیستم مالی و سفارش باشد.
+
+---
+
+## ۴. محدوده MVP
+
+### ۴.۱. چرخه اصلی MVP
+
+نسخه اول باید یک چرخه واقعی و کامل خرید و یادگیری را اجرا کند:
+
+1. ثبت‌نام و ورود کاربر
+2. درخواست تبدیل‌شدن به مدرس
+3. بررسی و تأیید مدرس توسط مدیر
+4. ساخت دوره آموزشی
+5. ارسال دوره برای بازبینی
+6. تأیید و انتشار دوره در بازارچه
+7. انتخاب دوره و ثبت سفارش
+8. پرداخت معتبر و تأییدشده در سمت سرور
+9. صدور مجوز دسترسی به دوره
+10. مشاهده محتوای خریداری‌شده
+11. ثبت پیشرفت یادگیری
+12. گزارش فروش برای مدرس و گزارش مدیریتی
+
+### ۴.۲. ماژول‌های لازم در MVP
+
+| ماژول | وضعیت |
+|-------|-------|
+| Identity & Access | لازم |
+| User & Profile | لازم |
+| Teacher Management | لازم |
+| Marketplace | لازم |
+| Product Management | لازم |
+| Course Builder | لازم |
+| Content Review | لازم |
+| Media & Files | لازم |
+| Learning Engine | لازم |
+| Commerce | لازم |
+| Payment | لازم |
+| Entitlement | لازم |
+| Reporting پایه | لازم |
+| Admin پایه | لازم |
+| Audit & Security | لازم |
+| Gamification پیشرفته | بعداً |
+| AI Assistant | بعداً |
+| کلاس زنده | بعداً |
+| شبکه اجتماعی آموزشی | بعداً |
+| Web و Mobile Client | بعداً |
+
+### ۴.۳. ساده‌سازی‌های مجاز در MVP
+
+- فقط دوره آموزشی عرضه شود.
+- ابتدا یک درگاه پرداخت ایرانی پیاده‌سازی شود.
+- جست‌وجو در ابتدا با قابلیت‌های PostgreSQL انجام شود.
+- تسویه مدرس در ابتدا با فرآیند مدیریتی کنترل‌شده انجام شود.
+- سیستم پیشرفته مأموریت‌ها و نشان‌ها به آینده موکول شود.
+
+**اما امنیت، صحت پرداخت، دفترکل مالی و کنترل مجوز دسترسی قابل حذف یا ساده‌سازی خطرناک نیستند.**
+
+---
+
+## ۵. مدل داده و Schema
+
+### ۵.۱. اصول پایه دیتابیس
+
+| موضوع | تصمیم |
+|-------|-------|
+| پایگاه داده | PostgreSQL |
+| ORM | Prisma |
+| مدیریت Migration | Prisma Migrate؛ SQL دستی در همان ساختار timestamped |
+| کلید اصلی | UUID |
+| زمان‌ها | UTC (`timestamptz`) |
+| مبالغ مالی | عدد صحیح (`BigInt`) به ریال |
+| فایل‌ها | خارج از دیتابیس، در Object Storage؛ فقط Metadata در دیتابیس |
+| Migrationها | نسخه‌بندی‌شده، بازبینی‌شده، قابل بازسازی از صفر |
+
+### ۵.۲. اصول حاکم بر طراحی
+
+1. **Backend مرجع حقیقت است.** هیچ کنترل مالی یا مجوز دسترسی به اعتبارسنجی کلاینت وابسته نیست.
+2. **تغییرناپذیری داده‌های مالی.** رکوردهای دفترکل پس از ثبت `POSTED` قابل ویرایش یا حذف نیستند؛ اصلاح فقط با سند معکوس.
+3. **اتمیک بودن عملیات مالی.** ثبت وضعیت پرداخت، اسناد دفترکل، صدور Entitlement و ثبت OutboxEvent در یک تراکنش دیتابیسی انجام می‌شود.
+4. **جلوگیری از ثبت تکراری.** هر عملیات حساس مالی دارای کلید Idempotency دامنه‌دار است.
+5. **توازن دفترکل.** هر تراکنش `POSTED` باید مجموع بدهکار و بستانکار برابر داشته باشد.
+6. **عدم اعتماد به شناسه‌های کلاینتی.**
+7. **حداقل‌سازی داده حساس.**
+8. **آمادگی برای آینده بدون انباشت جدول.**
+
+### ۵.۳. استاندارد پول
+
+- هر مبلغ به‌صورت **عدد صحیح** در کوچک‌ترین واحد پول ذخیره می‌شود.
+- PostgreSQL `BIGINT` و Prisma `BigInt`؛ هرگز `FLOAT` یا `DOUBLE`.
+- واحد داخلی ایران `IRR` (ریال) است.
+- تومان فقط واحد نمایش است: `۱ تومان = ۱۰ ریال`.
+- هر موجودیت مالی کد ارز صریح دارد.
+- تبدیل ریال به تومان فقط در لایه نمایش انجام می‌شود.
+- در API، مبالغ به‌صورت **Decimal String** منتقل می‌شوند؛ نه JSON Number.
+
+### ۵.۴. حوزه‌بندی Schema
+
+| اولویت | حوزه | جداول MVP |
+|--------|------|-----------|
+| ۱ | Identity & Access | `User`, `AuthAccount`, `UserSession`, `Role`, `Permission`, `UserRole`, `RolePermission` |
+| ۲ | Marketplace & Product | `Product`, `ProductCategory`, `ProductCategoryLink`, `ProductAsset`, `ProductReview` |
+| ۳ | Course & Content | `Course`, `CourseSection`, `CourseLesson`, `ContentVersion`, `LessonBlock`, `ContentReview` |
+| ۴ | Commerce & Payment | `Cart`, `CartItem`, `Order`, `OrderItem`, `PaymentAttempt`, `PaymentEvent`, `Refund`, `RefundItem` |
+| ۵ | Finance & Ledger | `LedgerAccount`, `LedgerTransaction`, `LedgerEntry`, `IdempotencyRecord`, `OutboxEvent` |
+| ۶ | Entitlement & Learning | `Entitlement`, `LearningEnrollment`, `LessonProgress`, `LearningNote`, `LearningBookmark` |
+| ۷ | Revenue & Settlement | `TeacherProfile`, `TeacherApplication`, `TeacherEarning`, `Settlement`, `SettlementItem`, `SettlementAttempt` |
+| ۸ | Admin & Infrastructure | `AuditLog`, `FeatureFlag`, `Asset` |
+
+### ۵.۵. موجودیت‌های کلیدی
+
+**Identity & Access:**
+- `User` — هویت اصلی کاربر؛ می‌تواند هم‌زمان دانشجو و مدرس باشد.
+- `AuthAccount` — اطلاعات ورود مستقل از هویت کاربر.
+- `UserSession` — مدیریت نشست‌ها و دستگاه‌ها؛ توکن خام ذخیره نمی‌شود.
+- `Role` / `Permission` / `UserRole` / `RolePermission` — RBAC.
+
+**Marketplace & Product:**
+- `Product` — مدل عمومی محصول؛ در MVP فقط `COURSE`.
+- `ProductCategory` — دسته‌بندی درختی.
+- `ProductReview` — امتیازدهی و نظرات؛ یک نظر فعال به‌ازای هر کاربر.
+
+**Course & Content:**
+- `Course` — اطلاعات اختصاصی دوره، جدا از `Product`.
+- `CourseSection` / `CourseLesson` — ساختار دوره.
+- `ContentVersion` — نسخه‌بندی محتوا؛ نسخه `PUBLISHED` تغییرناپذیر.
+- `LessonBlock` — بلوک‌های محتوایی متصل به `ContentVersion` (نه مستقیم به درس).
+
+**Commerce & Payment:**
+- `Order` — سفارش؛ `totalAmount` در زمان ایجاد تثبیت می‌شود.
+- `OrderItem` — Snapshot تجاری تغییرناپذیر (عنوان، نوع، فروشنده، قیمت واحد، ارز، تعداد، مبلغ کل، تخفیف، مالیات، سهم پلتفرم، سهم مدرس).
+- `PaymentAttempt` — تلاش پرداخت؛ جدا از سفارش و رویداد پرداخت.
+- `PaymentEvent` — رویدادهای دریافتی از درگاه؛ یکتایی `(gateway, sourceEventId)`.
+- `Refund` / `RefundItem` — بازپرداخت و تخصیص به اقلام سفارش.
+
+**Finance & Ledger:**
+- `LedgerAccount` — حساب‌های دفترکل؛ یکتایی برای حساب‌های سیستمی و مالک‌دار جداگانه.
+- `LedgerTransaction` — واحد اتمیک ثبت مالی؛ `sourceEventId` یکتا.
+- `LedgerEntry` — ردیف‌های بدهکار/بستانکار؛ `amount > 0`.
+- `IdempotencyRecord` — جلوگیری از اجرای دوباره عملیات حساس؛ یکتایی `(scope, key, requesterId)`.
+- `OutboxEvent` — انتشار مطمئن رویدادهای داخلی؛ هویت `(event_type, source_type, source_id, source_event_key)`.
+
+**Entitlement & Learning:**
+- `Entitlement` — مرجع اصلی اجازه دسترسی؛ متصل به رویداد معتبر.
+- `LearningEnrollment` — ثبت شروع و سابقه یادگیری؛ منبع دوم مجوز نیست.
+- `LessonProgress` — پیشرفت نسخه‌محور: یکتایی `(enrollmentId, lessonId, contentVersionId)`.
+- `LearningNote` / `LearningBookmark` — یادداشت و نشانک.
+
+**Revenue & Settlement:**
+- `TeacherEarning` — Projection از دفترکل؛ نه منبع مستقل بدهی.
+- `Settlement` — تسویه مدرس؛ چرخه `PENDING` → `SUBMITTED_TO_BANK` → `CONFIRMED`/`FAILED`.
+- `SettlementItem` — تخصیص درآمد به تسویه؛ وضعیت `RESERVED`, `UNKNOWN`, `PAID`, `RELEASED`.
+- `SettlementAttempt` — تلاش‌های خارجی پرداخت.
+
+**Admin & Infrastructure:**
+- `AuditLog` — Append-only؛ تغییرناپذیر.
+- `FeatureFlag` — کنترل قابلیت‌ها.
+- `Asset` — Metadata فایل‌ها؛ فایل واقعی در Object Storage.
+
+### ۵.۶. پنج لنگر مرکب R3
+
+| مدل | کلید مرکب | هدف |
+|-----|-----------|------|
+| `ContentVersion` | `(id, lessonId)` | تعلق نسخه به همان درس |
+| `OrderItem` | `(id, orderId)` | تعلق اقلام سفارش در تخصیص بازپرداخت |
+| `PaymentAttempt` | `(id, orderId)` | تعلق PaymentAttempt به همان Order |
+| `Refund` | `(id, orderId)` | تعلق RefundItem به همان Order |
+| `Entitlement` | `(id, userId, productId)` | تطابق Enrollment با Entitlement |
+
+**نکته مهم:** این لنگرها به‌تنهایی FK مرکب ایجاد نمی‌کنند و تطابق مالکیت را تضمین نمی‌کنند. SQL Migration باید FK مرکب یا Constraint Trigger معادل را اضافه کند.
+
+---
+
+## ۶. قرارداد یکپارچه T1–T6
+
+### ۶.۱. اصول پیاده‌سازی
+
+1. همه نوشتن‌های مالی، نهایی‌سازی پرداخت، صدور Entitlement، بازپرداخت و ثبت تسویه در یک تراکنش دیتابیسی انجام می‌شوند.
+2. تماس‌های HTTP با درگاه هرگز داخل تراکنش دیتابیس باز انجام نمی‌شوند.
+3. پیش‌فرض `READ COMMITTED`؛ برای رقابت‌های مالی حساس `SERIALIZABLE` با Retry کنترل‌شده.
+4. بررسی‌های چندردیفی با `DEFERRABLE INITIALLY DEFERRED` Constraint Trigger.
+5. Trigger باید وضعیت نهایی تراکنش را اعتبارسنجی کند، نه ردیف‌های میانی معتبر.
+6. توابع Trigger باید schema-qualified، `search_path` امن و بدون SQL پویا باشند.
+7. هرگز به مبلغ، فروشنده، ارز، وضعیت، نتیجه پرداخت یا منبع Entitlement ارسالی کلاینت اعتماد نمی‌شود.
+
+### ۶.۲. T1 — دفترکل
+
+**جداول:** `ledger_transactions`, `ledger_entries`, `ledger_accounts`.
+
+**Invariants:**
+- `ledger_entries.amount > 0`
+- `ledger_entries.side IN ('DEBIT','CREDIT')`
+- ارز Entry = ارز Transaction = ارز Account
+- تراکنش `POSTED` فقط با حداقل دو Entry و مجموع DEBIT = CREDIT
+- تراکنش `POSTED` و Entryهای آن تغییرناپذیر
+- Draft قابل ویرایش/حذف تحت چرخه Draft
+- **Accounting Reversal** دقیقاً معکوس کامل سند اصلی؛ حداکثر یک Reversal برای هر سند
+- تراکنش نمی‌تواند خودش را معکوس کند؛ چرخه Reversal ممنوع
+
+**Triggerهای لازم:**
+- T1: توازن و یکپارچگی در زمان Commit (روی `ledger_entries`، `DEFERRABLE`)
+- T2: کنترل وضعیت (روی `ledger_transactions`، INSERT و UPDATE)
+- T3: جلوگیری از افزودن Entry به سند `POSTED`
+- T4: کنترل سند معکوس (تطبیق کامل به تفکیک Account/Side/Amount/Currency)
+- T5: تغییرناپذیری `LedgerTransaction` پس از `POSTED`
+- T6: قفل‌گذاری هم‌زمانی با `SELECT ... FOR UPDATE` روی ردیف والد
+
+### ۶.۳. T2 — سفارش و پرداخت
+
+**جداول:** `orders`, `order_items`, `payment_attempts`, `payment_events`.
+
+**Invariants:**
+- Order و همه Items یک ارز
+- `orders.total_amount` = مجموع `line_total_amount_snapshot` **پس از تصویب سیاست تجاری**
+- Snapshotها پس از تأیید سفارش/شروع پرداخت تغییرناپذیر
+- `payment_attempts.amount/currency` = Order در زمان شروع
+- حداکثر یک PaymentAttempt `SUCCEEDED` برای هر Order (partial unique)
+- `SUCCEEDED` فقط پس از تأیید سروری درگاه
+- Callback به‌تنهایی اثبات پرداخت نیست
+- `PaymentEvent.gateway` = `PaymentAttempt.gateway`
+- `(gateway, source_event_id)` یکتا
+- Payload رویداد تغییرناپذیر؛ فقط Processing Metadata قابل تغییر
+
+**نکته:** فرمول `unit_price × quantity − discount + tax` فقط **بیان کاندید** است؛ نه الزام اجرایی تا تصویب سیاست تجاری.
+
+### ۶.۴. T3 — بازپرداخت
+
+**جداول:** `refunds`, `refund_items`, `orders`, `order_items`, `payment_attempts`, `ledger_transactions`.
+
+**Invariants:**
+- `Refund.payment_attempt_id` متعلق به همان `order_id`
+- PaymentAttempt باید `SUCCEEDED` باشد
+- ارز Refund = PaymentAttempt = Order
+- `refund.amount > 0`؛ هر RefundItem `amount > 0` و `quantity > 0`
+- هر RefundItem متعلق به همان Order
+- مجموع تخصیص‌ها = `Refund.amount` (برای Itemized Refund)
+- سقف تجمعی Quantity قابل اجرا پس از تثبیت Refund State Map
+- سقف تجمعی Monetary **مسدود** تا تصویب مبنای تغییرناپذیر بازپرداخت
+- `CONFIRMED` فقط با تأیید درگاه و **Refund Journal Transaction** (نه Accounting Reversal)
+- `UNKNOWN`/`PENDING_RECONCILIATION` هرگز Capacity را آزاد نمی‌کنند
+
+### ۶.۵. T4 — Entitlement، یادگیری و محتوا
+
+**جداول:** `entitlements`, `learning_enrollments`, `products`, `orders`, `order_items`, `courses`, `course_sections`, `course_lessons`, `content_versions`, `lesson_blocks`, `lesson_progress`, `learning_notes`, `learning_bookmarks`.
+
+**Invariants:**
+- Entitlement خرید فقط از OrderItem پرداخت‌شده
+- Entitlement مدیریتی با Source و AuditLog جداگانه
+- `LearningEnrollment.userId/productId` = `Entitlement.userId/productId`
+- `CourseLesson.publishedVersionId` → نسخه `PUBLISHED` متعلق به همان Lesson
+- نسخه `PUBLISHED` و همه اشیاء فرزند (بلوک‌ها، رسانه، ضمیمه، زیرنویس، رونوشت) تغییرناپذیر
+- Progress، Note، Bookmark باید به نسخه‌ای از همان Lesson ارجاع دهند
+- `LessonProgress` نسخه‌محور: `(enrollmentId, lessonId, contentVersionId)`
+- Enrollment فقط تا زمانی معتبر که Entitlement فعال است
+
+### ۶.۶. T5 — درآمد مدرس و تسویه
+
+**جداول:** `teacher_profiles`, `teacher_earnings`, `order_items`, `ledger_transactions`, `ledger_entries`, `ledger_accounts`, `settlements`, `settlement_items`, `settlement_attempts`.
+
+**Invariants:**
+- `TeacherEarning.teacherId` → `TeacherProfile.userId` = `OrderItem.sellerIdSnapshot`
+- مبلغ/ارز Earning = Snapshot سهم مدرس
+- Earning از تراکنش دفترکل مشتق می‌شود، نه از کلاینت
+- `TeacherEarning` Projection از دفترکل است؛ فیلدهای مالی تغییرناپذیر
+- `SettlementItem` چرخه: `RESERVED`, `UNKNOWN`, `PAID`, `RELEASED`
+- Partial unique روی `teacher_earning_id` برای `status IN ('RESERVED','UNKNOWN','PAID')`
+- `RELEASED` فقط پس از شکست قطعی
+- `UNKNOWN` رزرو را حفظ می‌کند
+- `PAID` دائمی
+- تسویه `CONFIRMED` فقط با شواهد تأیید خارجی و سند دفترکل داخلی
+
+### ۶.۷. T6 — Idempotency، Audit، Outbox و رویدادها
+
+**جداول:** `idempotency_records`, `audit_logs`, `outbox_events`, `payment_events`.
+
+**Invariants:**
+- Idempotency یکتایی `(scope, requester_id, key)`
+- همان Key + همان Hash = Replay
+- همان Key + Hash متفاوت = Conflict
+- Lease/Recovery: `locked_until`, `locked_by`, `attempt_count`, `last_error`
+- AuditLog Append-only؛ بدون UPDATE/DELETE/TRUNCATE
+- OutboxEvent در همان تراکنش State Change ثبت می‌شود
+- هویت Outbox: `(event_type, source_type, source_id, source_event_key)`
+- `DEFAULT` فقط برای تک‌رویداد
+- Sequence برای Aggregateهای Ordered: غیرNULL، Unique، Counter تراکنشی
+- **Outbox Delivery: At-Least-Once**
+- **Broker Publication Order** برای Aggregateهای Ordered
+- Consumer Inbox: `UNIQUE(consumer_id, event_id)`
+- Inbox + Business Mutation در یک تراکنش دیتابیس
+- External Effect: Consumer Outbox + Destination Idempotency + Reconciliation
+- `UNKNOWN` در نبود Idempotency/Reconciliation → توقف و رسیدگی کنترل‌شده
+
+### ۶.۸. سه لایه Fencing
+
+| لایه | کنترل | توضیح |
+|------|-------|-------|
+| ۱ | **Database Fencing** | دیتابیس فقط اجازه ثبت نتیجه به مالک معتبر Lease و بالاترین نسل مجاز را می‌دهد |
+| ۲ | **Publisher Fencing** | سازوکار انتشار واقعاً مانع تکمیل Publication توسط Worker منقضی‌شده می‌شود |
+| ۳ | **Broker Ordering** | ترتیب پیام‌ها با قابلیت‌های واقعی Broker و شیوه استفاده از Partition، Producer و Acknowledgement تضمین می‌شود |
+
+**نکته مهم:** Token در Header/Metadata به‌تنهایی Fencing واقعی نیست. **Publication Linearization Point (PLP)** باید به نقطه‌ای متصل شود که **ترتیب واقعی انتشار** را تعیین می‌کند. اگر Broker قابلیت Fencing معتبر ندارد، تضمین ترتیب `BLOCKED` می‌ماند.
+
+### ۶.۹. Consumer Effect Boundaries
+
+| نوع اثر | پروتکل | تضمین |
+|---------|--------|-------|
+| Local Database Effect | Inbox `(consumer_id, event_id)` + Business Write در یک تراکنش | یک اثر محلی به‌ازای هر `(consumer_id, event_id)` |
+| External Effect | Consumer Outbox + Destination Idempotency + Reconciliation | Duplicate-safe فقط به اندازه قابلیت مقصد |
+
+### ۶.۱۰. UNKNOWN Lifecycle
+
+```
+PENDING → IN_FLIGHT → SUCCEEDED / FAILED_CONFIRMED / UNKNOWN
+                                              ↓
+                                        RECONCILIATION
+                                          /        \
+                                         v          v
+                                    SUCCEEDED  FAILED_CONFIRMED
+```
+
+- `UNKNOWN` وضعیت پایدار است؛ نه Error موقت
+- ورود به `RECONCILIATION` با Actor مشخص
+- رفع UNKNOWN نیازمند شواهد قابل نگهداری
+- بدون شواهد، `UNKNOWN` به `FAILED` یا `SUCCEEDED` تبدیل نمی‌شود
+
+### ۶.۱۱. سفارش رایگان (FREE_FULFILLED)
+
+- پشتیبانی می‌شود به‌عنوان مسیر اعتمادشده جداگانه
+- **بدون** `PaymentAttempt` صفر و **بدون** تراکنش مالی صفر
+- Entitlement با Source مشخصه سفارش رایگان
+- AuditLog + OutboxEvent در همان تراکنش
+- `FREE_FULFILLED` در Enum R3 وجود ندارد → **Schema Gate**
+
+---
+
+## ۷. Schema-Impact Register (SI-01 تا SI-16)
+
+| ID | اولویت | هدف | تغییر پیشنهادی | Gate |
+|----|--------|-----|----------------|------|
+| SI-01 | بالا | `OrderStatus`, `Order` | افزودن `FREE_FULFILLED` یا مدل معادل | Required؛ پس از تثبیت State Map |
+| SI-02 | بحرانی | `OutboxEvent` + Counter | Sequence غیرNULL + Unique + Counter تراکنشی | **Required؛ مانع انطباق Schema** |
+| SI-03 | بالا | `sourceEventId` | Typed Columns یا String با طول ≤۱۶۰ | Required؛ پس از آزمون Length/Collision |
+| SI-04 | بالا | `SettlementAttempt` + Evidence | شواهد تغییرناپذیر تسویه | Required؛ Retention/Access/Encryption |
+| SI-05 | بالا/مشروط | `OrderItem` Refund Basis | مبنای تغییرناپذیر بازپرداخت | **Blocked تا تصویب سیاست مالی** |
+| SI-06 | بالا | State Map همه مدل‌های Stateful | تثبیت Canonical States و Transitions | **Blocked تا تثبیت State Map** |
+| SI-07 | متوسط-بالا | پوشش محتوای Published | Inventory جدول فرزند/رسانه + Coverage Matrix | Required Inventory |
+| SI-08 | بالا | Physical Lock Graph | Lock Graph فیزیکی + مستندسازی ترتیب | Required Design Proof |
+| SI-09 | بالا | `SettlementItem` | Partial Unique رزرو فعال | SQL-only؛ State Map Gate |
+| SI-10 | بالا | `SettlementAttempt` | Unique `gatewayRef` + Evidence Binding | Required |
+| SI-11 | بالا | `AuditLog` | Privileges/Owner/TRUNCATE | SQL-only؛ DBA/Security Review |
+| SI-12 | متوسط | Money API | Decimal String | API Contract؛ بدون Migration |
+| SI-13 | بالا | `OrderItem` | CHECKهای Policy-Independent | SQL-only؛ فرمول Blocked |
+| SI-14 | بالا | `Refund`/`RefundItem` | CHECK/Transition + Reservation | State Map + SI-05 |
+| SI-15 | متوسط | `OutboxEvent` | `publishedAt` semantics | تصمیم معنایی |
+| SI-16 | متوسط | `sourceEventId`/`sourceEventKey` | هم‌ترازی Namespace | Required؛ Occurrence Design Gate |
+
+**نکته مهم:** SI-02 مرجع اصلی مانع Sequence؛ SI-15 فقط برای `publishedAt`/Broker Ack.
+
+---
+
+## ۸. طرح مالی و اقتصادی
+
+### ۸.۱. اصول کلی
+
+- اطلاعات مالی فقط در Backend معتبر است.
+- Desktop فقط اطلاعات مالی را از API دریافت و نمایش می‌دهد.
+- موجودی و تراکنش‌ها در LocalStorage یا IndexedDB مرجع حقیقت نیستند.
+- تغییر موجودی نباید با دستکاری کلاینت امکان‌پذیر باشد.
+- تمام عملیات مالی باید قابل پیگیری و حسابرسی باشند.
+
+### ۸.۲. جریان مالی خرید
+
+```
+دانشجو → انتخاب و خرید
+  → Commerce: ایجاد سفارش و ثبت قیمت نهایی
+  → Payment: پرداخت از طریق درگاه
+  → Payment Verification: بررسی معتبر نتیجه پرداخت در سرور
+  → ثبت مالی + صدور مجوز
+  → Learning Engine: اجازه مشاهده محتوای خریداری‌شده
+```
+
+**نکته:** تأیید پرداخت باید بر اساس بررسی سمت سرور انجام شود؛ بازگشت مرورگر یا برنامه از درگاه به‌تنهایی اثبات پرداخت نیست.
+
+### ۸.۳. اصول دفترکل مالی
+
+- **Double-Entry Ledger**
+- هر تراکنش مالی ثبت متوازن دارد: مبلغ بدهکار، بستانکار، ارز، مرجع تراکنش، زمان ثبت، وضعیت، ارتباط با رویداد منبع
+- رکوردهای مالی ثبت‌شده نباید با ویرایش مستقیم اصلاح شوند؛ اصلاح با سند معکوس
+
+### ۸.۴. سیاست تراکنش‌های مالی
+
+| موضوع | سیاست |
+|-------|-------|
+| تراکنش‌های چندمرحله‌ای | اتمیک |
+| سطح جداسازی پیش‌فرض | `READ COMMITTED` |
+| عملیات دارای رقابت حساس | `SERIALIZABLE` در صورت نیاز |
+| تعارض تراکنش | Retry کنترل‌شده |
+| جلوگیری از تکرار | Idempotency Key |
+| یکتایی درخواست | قید دامنه‌دار در Database |
+| دفترکل | Double-Entry |
+| اصلاح تراکنش | Reversal، نه حذف |
+| مرجع رویداد | شناسه یکتا برای جلوگیری از ثبت دوباره |
+
+### ۸.۵. Idempotency
+
+- سطح Scope: ماژول + عملیات (`order:create`, `payment:verify`, `refund:create`, `settlement:execute`)
+- کلید وابسته به Scope، `requesterId` و در صورت نیاز محدوده حساب
+- `requestHash` ذخیره می‌شود؛ استفاده مجدد با Hash متفاوت → `409 Conflict` با کد `IDEMPOTENCY_KEY_REUSED`
+- رفتار تکراری: `COMPLETED` → پاسخ قبلی؛ `IN_PROGRESS` → وضعیت جاری؛ `FAILED` → سیاست per-operation
+
+### ۸.۶. واحد پولی
+
+- واحد داخلی: ریال (`IRR`)
+- مبالغ به‌صورت عدد صحیح (`BigInt`)
+- هر تومان = ۱۰ ریال
+- نمایش به تومان در رابط کاربری
+- تبدیل در Backend با دقت کامل
+- واحد مبلغ ارسالی به درگاه مطابق قرارداد همان درگاه
+
+### ۸.۷. اقتصاد پلتفرم
+
+منابع درآمدی قابل بررسی:
+- کمیسیون فروش محصولات
+- فروش اعتبار و سکه
+- اشتراک‌ها
+- تبلیغات عادی و تشویقی
+- تبلیغات مستقیم مدرس‌ها و کسب‌وکارها
+- خدمات ویژه مدرس‌ها
+- خدمات سازمانی و B2B
+
+**نکته:** سهم ۱۰ درصدی پلتفرم، تسویه ماهانه و روش تسویه مدرس به‌عنوان گزینه‌های پیشنهادی مطرح شده‌اند، اما تصمیم تجاری نهایی نیستند.
+
+---
+
+## ۹. معماری امنیت
+
+### ۹.۱. لایه‌های امنیتی
+
+| حوزه | الزامات |
+|------|---------|
+| احراز هویت | کنترل ورود و نشست‌ها |
+| مجوزها | RBAC و کنترل سمت سرور |
+| API | اعتبارسنجی ورودی و Rate Limiting |
+| پرداخت | تأیید سروری و کنترل callback |
+| مالی | دفترکل دوبل و جلوگیری از دستکاری |
+| محتوا | کنترل Entitlement |
+| فایل | محدودیت نوع، حجم و اسکن |
+| مدیریت | Audit Log |
+| ارتباطات | TLS |
+| داده‌ها | رمزنگاری و حداقل‌سازی PII |
+| عملیات | Backup و Restore |
+| کنترل نسخه | Feature Flags و حداقل نسخه مجاز |
+
+### ۹.۲. قواعدی که نباید نقض شوند
+
+- هیچ مبلغی با اعتماد به اطلاعات کلاینت تعیین نمی‌شود.
+- کلاینت نمی‌تواند موجودی مالی را تغییر دهد.
+- کلاینت نمی‌تواند مجوز دسترسی صادر کند.
+- مدرس نمی‌تواند دوره خود را بدون فرآیند بررسی منتشر کند.
+- Learning Engine نباید وضعیت پرداخت را تغییر دهد.
+- Teacher Studio نباید Entitlement صادر کند.
+- Gamification نباید موجودی سکه خریداری‌شده را مستقیماً تغییر دهد.
+- عملیات حساس مدیریتی باید مجوز و سابقه حسابرسی داشته باشند.
+
+### ۹.۳. Audit Append-Only Security Boundary
+
+- Audit tables owned by dedicated non-login role (`audit_owner`)
+- Application role: فقط `INSERT` و `SELECT`
+- `REVOKE UPDATE, DELETE, TRUNCATE` از Application Role
+- Trigger Append-only برای UPDATE/DELETE
+- TRUNCATE با Privilege Design و Statement-Level `BEFORE TRUNCATE` Trigger
+- Retention/Partition Maintenance با Privileged Maintenance Role و Audit جداگانه
+- **Threat Boundary:** محافظت در برابر Application Compromise؛ نه Superuser/Root Administrator
+
+### ۹.۴. داده‌های حساس
+
+- رمزها با Argon2id یا bcrypt Hash می‌شوند
+- توکن نشست فقط Hash ذخیره می‌شود
+- اطلاعات حساس پرداخت (PAN، CVV) هرگز ذخیره نمی‌شوند
+- PII حداقل‌سازی می‌شود؛ `ipHash` به‌جای IP خام
+- رمزنگاری در حالت سکون برای فیلدهای حساس
+- Secretها خارج از دیتابیس (Secret Manager)
+
+---
+
+## ۱۰. معماری رسانه و محتوا
+
+### ۱۰.۱. مدیریت رسانه
+
+- نگهداری فایل در Object Storage
+- نگهداری Metadata در PostgreSQL
+- کنترل دسترسی فایل از طریق Backend
+- لینک‌های موقت و محدود برای فایل‌های محافظت‌شده
+- پردازش و بررسی فایل‌ها
+- ثبت وضعیت بارگذاری
+- کنترل نوع واقعی فایل (نه MIME اعلام‌شده)
+- ثبت دسترسی‌های امنیتی مهم
+
+### ۱۰.۲. نسخه‌بندی محتوا
+
+- هر انتشار، نسخه جدید `ContentVersion` ایجاد می‌کند.
+- نسخه `PUBLISHED` تغییرناپذیر است.
+- `LessonBlock` به `ContentVersion` متصل است (نه مستقیم به درس).
+- `LessonProgress` و `LearningNote` به `contentVersionId` ارجاع می‌دهند.
+- Unpublish/Archive تغییر Visibility است، نه ویرایش محتوا.
+- نسخه‌های تاریخی برای Audit و Progress References حفظ می‌شوند.
+
+### ۱۰.۳. پوشش تغییرناپذیری محتوای Published
+
+شامل: `ContentVersion` metadata؛ `LessonBlock` و ordering؛ متن/HTML/payload؛ ارجاع رسانه و Asset؛ ضمیمه/منابع قابل دانلود؛ زیرنویس/رونوشت؛ متادیتای تصویر/صوت/ویدئو؛ هر Localization/Accessibility Metadata.
+
+---
+
+## ۱۱. گیمیفیکیشن و سیستم تشویق
+
+### ۱۱.۱. ساختار پیشنهادی آینده
+
+- XP Engine
+- Reward Engine
+- Mission Engine
+- Badge System
+- Challenge System
+- Coin System
+- Anti-Fraud
+- Reward Store
+
+### ۱۱.۲. تصمیم معماری
+
+**در MVP:**
+- مرز ماژول Gamification مشخص می‌شود.
+- رویدادهای مهم یادگیری و فعالیت طراحی می‌شوند.
+- امکان اتصال سیستم پاداش در آینده فراهم می‌شود.
+- مأموریت‌ها، نشان‌ها و اقتصاد پیشرفته سکه ساخته نمی‌شوند.
+
+**در آینده:** سکه رایگان و سکه خریداری‌شده از نظر منبع و قواعد مالی تفکیک می‌شوند.
+
+---
+
+## ۱۲. مدیریت و کنترل از راه دور
+
+### ۱۲.۱. قابلیت‌های موردنظر
+
+- مدیریت کاربران و مدرس‌ها
+- بررسی و تأیید محصولات
+- مدیریت سفارش‌ها و بازپرداخت
+- مدیریت گزارش‌های مالی
+- کنترل دسترسی‌ها
+- اعلان‌ها
+- Feature Flags
+- تنظیمات از راه دور
+- نظارت بر خطاها
+- گزارش امنیتی
+- کنترل نسخه‌های مجاز برنامه
+
+### ۱۲.۲. کنترل نسخه
+
+مدیر باید بتواند نسخه‌های قدیمی برنامه را از ادامه کار با Backend منع کند. این قابلیت با حداقل نسخه مجاز، سیاست سازگاری API و پیام مناسب برای به‌روزرسانی پیاده‌سازی می‌شود.
+
+---
+
+## ۱۳. مدیریت هزینه و توسعه تدریجی
+
+### ۱۳.۱. اصول مدیریت هزینه
+
+1. Backend یکپارچه در شروع.
+2. پایگاه داده واحد.
+3. استفاده از ابزارهای متن‌باز.
+4. عدم خرید زیرساخت غیرضروری.
+5. تعویق قابلیت‌های پرهزینه مثل میزبانی ویدئوی اختصاصی.
+6. استفاده از فایل و رسانه خارجی در صورت مناسب‌بودن مجوز و شرایط فنی.
+7. طراحی برای افزایش ظرفیت بدون نیاز به بازنویسی کامل.
+
+### ۱۳.۲. بودجه هدف
+
+بودجه هدفی که در گفتگوهای قبلی برای شروع مطرح شده، ماهانه حدود ۱.۵ تا ۳ میلیون تومان بوده است؛ این عدد یک هدف بودجه‌ای اولیه است، نه برآورد قطعی هزینه میزبانی و عملیات.
+
+---
+
+## ۱۴. نقشه راه توسعه
+
+### ۱۴.۱. مراحل
+
+| مرحله | شرح | وضعیت |
+|-------|-----|-------|
+| ۰ | تکمیل Blueprint — تثبیت مشخصات، معماری، ماژول‌ها، MVP، دیتابیس، API، امنیت، نقشه توسعه، قوانین Arena | **در حال انجام** |
+| ۱ | Foundation — بررسی محیط واقعی، نصب و تثبیت ابزارها، Git، Monorepo، اسکلت Backend و Desktop، تنظیم تست و Migration | در انتظار |
+| ۲ | Desktop Shell و UI Foundation — پنجره اصلی، ساختار صفحات، ناوبری، تم، RTL، اجزای رابط، اتصال اولیه به API | در انتظار |
+| ۳ | Identity و Access — ثبت‌نام، ورود، نشست‌ها، پروفایل، نقش‌ها و مجوزها | در انتظار |
+| ۴ | Teacher Studio و Marketplace — درخواست مدرس، ساخت محصول، Course Builder، بازبینی و انتشار دوره | در انتظار |
+| ۵ | Learning Engine — مشاهده محتوا، پیشرفت، یادداشت، نشانک، ابزارهای پایه یادگیری | در انتظار |
+| ۶ | Commerce و Payment — سفارش، پرداخت، دفترکل، Entitlement، درآمد و تسویه | در انتظار |
+| ۷ | Admin و گزارش‌ها — مدیریت و نظارت بر فعالیت‌ها، کاربران، محصولات و مالی | در انتظار |
+| ۸ | Hardening و انتشار آزمایشی — تست امنیت، تست E2E، بازیابی Backup، پایش، کنترل نسخه، انتشار محدود | در انتظار |
+| ۹ | توسعه آینده — محصولات جدید، Web، Mobile، Gamification پیشرفته، AI و کلاس زنده | آینده |
+
+### ۱۴.۲. اسناد اصلی پروژه و وضعیت
+
+| شماره | سند | وضعیت |
+|-------|-----|-------|
+| ۱ | `PRODUCT_SPECIFICATION.md` | تأییدشده |
+| ۲ | `SYSTEM_ARCHITECTURE.md` | تأییدشده |
+| ۳ | `MODULE_BREAKDOWN.md` | تأییدشده |
+| ۴ | `MVP_SCOPE.md` | نهایی‌شده، نسخه ۰.۲ |
+| ۵ | `DATABASE_BLUEPRINT.md` | **پیش‌نویس R3.2.2؛ نیازمند ممیزی نهایی** |
+| ۶ | `API_DESIGN_STANDARDS.md` | تدوین‌نشده |
+| ۷ | `SECURITY_REQUIREMENTS.md` | تدوین‌نشده |
+| ۸ | `DEVELOPMENT_ROADMAP.md` | تدوین‌نشده |
+| ۹ | `ARENA_EXECUTION_RULES.md` | تدوین‌نشده |
+
+### ۱۴.۳. اسناد همراه دیتابیس
+
+| سند | وضعیت |
+|-----|-------|
+| `TRIGGER_CONTRACT_T1_T6_UNIFIED_v0.3.1_R3.2.2_DRAFT.md` | پیش‌نویس |
+| `TRIGGER_CONTRACT_T1_T6_UNIFIED_CHANGELOG_v0.3.1_R3.2.2_DRAFT.md` | پیش‌نویس (UC-01 تا UC-78) |
+| `POSTGRESQL_ACCEPTANCE_TEST_PLAN_T1_T6_R3.2.2_DRAFT.md` | پیش‌نویس |
+| `SCHEMA_IMPACT_REGISTER_R3_TO_NEXT_DRAFT.md` | پیش‌نویس (SI-01 تا SI-16) |
+| `R3.2.2_CROSS_REFERENCE_REPORT_DRAFT.md` | پیش‌نویس |
+| `R3.2.2_PACKAGE_BUILD_MANIFEST.md` | پیش‌نویس |
+
+---
+
+## ۱۵. روش همکاری با Arena
+
+### ۱۵.۱. روش کار
+
+1. یک وظیفه دقیق و محدود طراحی می‌شود.
+2. پرامپت اجرایی به Arena داده می‌شود.
+3. Arena کد را تغییر می‌دهد و گزارش ارائه می‌کند.
+4. گزارش و خروجی بررسی می‌شود.
+5. تغییرات از نظر معماری، امنیت، تست و کیفیت بررسی می‌شوند.
+6. در صورت تأیید، مرحله بعد آغاز می‌شود.
+
+### ۱۵.۲. الزامات هر وظیفه
+
+- هدف
+- محدوده تغییرات
+- موارد خارج از محدوده
+- فایل‌های مورد انتظار
+- قواعد معماری
+- معیارهای پذیرش
+- تست‌های الزامی
+- گزارش نهایی
+
+**قانون مهم:** هیچ‌وقت نباید یک پرامپت بسیار بزرگ برای ساخت کل پروژه به Arena بدهیم. توسعه باید در گام‌های کوچک و قابل بررسی انجام شود.
+
+---
+
+## ۱۶. ریسک‌های مهم پروژه
+
+| ریسک | راهکار |
+|------|--------|
+| پیچیدگی بیش از حد MVP | محدودکردن Scope |
+| افزایش هزینه زیرساخت | Modular Monolith و ابزارهای متن‌باز |
+| دستکاری اطلاعات مالی | Backend Authority و دفترکل دوبل |
+| پرداخت تکراری | Idempotency و بررسی سروری |
+| انتشار محتوای غیرمجاز | Content Review |
+| دسترسی غیرمجاز به دوره | Entitlement |
+| تغییر محتوای خریداری‌شده | نسخه‌بندی محتوای منتشرشده |
+| قفل‌شدن به یک پلتفرم | API مستقل و جداسازی کلاینت |
+| رشد سریع حجم فایل | Object Storage |
+| وابستگی به Arena | کنترل Git و بازبینی مستقل |
+| گسترش بی‌برنامه قابلیت‌ها | Roadmap و Scope Control |
+| مهاجرت داده در آینده | مرز ماژول‌ها و قراردادهای داخلی مستند |
+| وابستگی به یک درگاه پرداخت | لایه انتزاعی Payment Gateway |
+| نبود Fencing واقعی در Broker | PLP اثبات‌پذیر یا محدودکردن تضمین ترتیب |
+| اختلاف Schema با قرارداد | Schema-Impact Register و Candidate بعدی |
+| نبود Physical Lock Graph | استخراج از Schema و SQL واقعی |
+
+---
+
+## ۱۷. تصمیم‌های قطعی و موضوعات باز
+
+### ۱۷.۱. تصمیم‌های تثبیت‌شده
+
+- ساخت پروژه جدید از صفر
+- تمرکز آغازین بر بازار ایران
+- توسعه چندپلتفرمی با عرضه مرحله‌ای
+- Windows Desktop به‌عنوان اولین کلاینت
+- معماری Modular Monolith
+- معماری API-first
+- معماری چندمحصولی
+- عرضه فقط دوره آموزشی در MVP
+- تفکیک Backend از رابط کاربری
+- مرجعیت Backend برای اطلاعات مالی و مجوز دسترسی
+- استفاده از PostgreSQL و Prisma در طرح پایه
+- توسعه مرحله‌ای و کنترل‌شده
+- عدم ساخت قابلیت‌های آینده در MVP
+- حفظ آمادگی معماری برای Gamification
+- تراکنش‌های مالی اتمیک
+- Idempotency با قید یکتایی در دیتابیس
+- دفترکل دوبل و تغییرناپذیر
+- جلوگیری از ثبت دوباره رویداد مالی
+- استفاده از `READ COMMITTED` به‌عنوان سطح پیش‌فرض و `SERIALIZABLE` برای عملیات رقابتی حساس
+- حذف `@unique` از `Entitlement.orderItemId` و `LedgerTransaction.reversalOfId` در Prisma؛ اعمال با Partial Unique Index در SQL
+- پنج لنگر مرکب R3 (ContentVersion، OrderItem، PaymentAttempt، Refund، Entitlement)
+- Outbox At-Least-Once + Broker Publication Order
+- Consumer Inbox با `(consumer_id, event_id)`
+- تفکیک Local Effect از External Effect
+- UNKNOWN Lifecycle با Reconciliation
+- سه لایه Fencing: Database / Publisher / Broker
+- Publication Linearization Point (PLP) به‌عنوان الزام اثبات‌پذیر
+- SI-02 مرجع اصلی Sequence؛ SI-15 فقط `publishedAt`/Broker Ack
+- UC-52 تا UC-56: الحاقی R3.2.2؛ منشأ ثبت‌شده در سوابق گفتگو
+
+### ۱۷.۲. موضوعات باز
+
+**تصمیم تجاری:**
+- مدل نهایی کمیسیون و تسویه
+- مدل تجاری سکه و اعتبار
+- فرمول دقیق قیمت، تخفیف، مالیات و سهم مدرس
+- مبنای دقیق محاسبه مبلغ قابل بازپرداخت
+- سیاست بازپرداخت جزئی و کامل
+- سیاست تسویه جزئی
+- سیاست لغو Entitlement در بازپرداخت جزئی
+- سیاست تسویه و مقصد بانکی مدرس
+
+**تصمیم فنی:**
+- نسخه دقیق Prisma (پس از دسترسی به `package.json` و Lockfile)
+- ساختار دقیق APIها
+- روش احراز هویت و سیاست نشست‌ها
+- درگاه پرداخت ایرانی
+- هزینه و ارائه‌دهنده میزبانی
+- انتخاب Broker و اثبات PLP
+- انتخاب سرویس رسانه و ذخیره‌سازی
+- State Map نهایی همه مدل‌های Stateful
+- Physical Lock Graph
+- Canonical State Enums و Transition Graphs
+- سیاست Retention برای IdempotencyRecord, PaymentEvent, AuditLog
+- الگوریتم رمزنگاری فیلدهای حساس
+- سیاست Backup و Restore
+- ساختار ذخیره شواهد تسویه در Schema
+- تطبیق `FREE_FULFILLED` با Enum واقعی سفارش
+- امکان اجرای ترتیب سخت‌گیرانه Outbox با ساختار فعلی R3
+- Canonical Source Event Identity Grammar و طول ۱۶۰
+- چند Entitlement فعال برای یک User/Product
+- Unpublish محتوا و دسترسی به نسخه‌های تاریخی
+- Outbox Aggregate Ordering Guarantees
+- Exact Settlement Evidence Storage Shape and Retention
+
+**تصمیم حقوقی:**
+- سیاست حقوقی و حریم خصوصی
+- شرایط و زمان انتشار عمومی
+
+---
+
+## ۱۸. جمع‌بندی مدیریتی
+
+### ۱۸.۱. وضعیت فعلی
+
+پروژه در مرحله‌ای قرار دارد که باید پیش از نوشتن کد، ستون‌های فنی و مالی آن تثبیت شوند. مهم‌ترین هدف، ساخت سریع یک نمونه ظاهری نیست؛ هدف ساخت محصولی است که بعداً با اضافه‌شدن قابلیت‌ها، کاربران، مدرس‌ها و تراکنش‌های بیشتر مجبور به بازنویسی اساسی نشود.
+
+### ۱۸.۲. سه اصل راهبردی
+
+1. **درست ساختن زیرساخت قبل از توسعه گسترده قابلیت‌ها.**
+2. **حفظ امنیت و صحت مالی از روز اول.**
+3. **توسعه مرحله‌ای با کنترل کیفیت و هزینه.**
+
+### ۱۸.۳. آنچه انجام شده
+
+- طراحی محصول و محدوده MVP
+- معماری کلان (Modular Monolith)
+- اصول مالی و دفترکل
+- Schema داده (پیش‌نویس R3)
+- قرارداد یکپارچه T1–T6 (پیش‌نویس R3.2.2)
+- Schema-Impact Register (SI-01 تا SI-16)
+- PostgreSQL Test Plan (Specification Only)
+- Cross-Reference Report
+- Change Log (UC-01 تا UC-78)
+- ممیزی‌های متعدد (R3، R3.1، R3.1.1، R3.2، R3.2.1، R3.2.2، ممیزی خصمانه)
+
+### ۱۸.۴. آنچه انجام نشده
+
+- Prisma Validation
+- Prisma Generate
+- SQL Migration
+- PostgreSQL Testing
+- Broker Integration Testing
+- Freeze Approval
+- Production Approval
+- پیاده‌سازی Backend
+- پیاده‌سازی Desktop
+- اسناد API / Security / Roadmap / Arena
+
+### ۱۸.۵. سه مانع فنی باز
+
+1. **PLP** — اثبات قابلیت واقعی Gateway/Broker
+2. **Sequence Conformance** — ناسازگاری قرارداد با Schema R3
+3. **Physical Lock Graph** — نیازمند استخراج از Schema و SQL واقعی
+
+### ۱۸.۶. گام بعدی
+
+1. **ادغام Addendum A و Addendum B اصلاح‌شده در ۵ سند اصلی R3.2.2**
+2. **تطبیق UC-52 تا UC-56** (ثبت به‌عنوان الحاقی R3.2.2)
+3. **اصلاح نگاشت SI-02/SI-15**
+4. **کنترل تداخل UC-67 تا UC-78**
+5. **تولید بسته یکپارچه R3.2.2**
+6. **ممیزی خصمانه سوم** — تمرکز بر تناقض‌های باقی‌مانده، ادعاهای اثبات‌نشده، ناسازگاری Schema، شکاف Contract/Test Plan
+7. **پس از تأیید ممیزی:** بررسی امکان ورود به مرحله اعتبارسنجی Prisma و طراحی Migration
+8. **پس از دسترسی به مخزن واقعی:** تثبیت نسخه Prisma، اجرای `prisma format`/`validate`/`generate`، طراحی Migration، آزمون PostgreSQL
+
+### ۱۸.۷. اصل حاکم
+
+**هیچ‌وقت برای رسیدن سریع‌تر به نسخه نهایی، امنیت مالی یا قابلیت توسعه آینده را قربانی نمی‌کنیم.**
+
+**Documentation Completion ≠ Runtime Conformance**
+
+**Documentation Acceptance ≠ Freeze Approval**
+
+---
+
+## پیوست الف — فهرست کامل اسناد پروژه
+
+### اسناد اصلی
+
+1. `PRODUCT_SPECIFICATION.md` — تأییدشده
+2. `SYSTEM_ARCHITECTURE.md` — تأییدشده
+3. `MODULE_BREAKDOWN.md` — تأییدشده
+4. `MVP_SCOPE.md` — نهایی‌شده، نسخه ۰.۲
+5. `DATABASE_BLUEPRINT.md` — پیش‌نویس R3.2.2
+6. `API_DESIGN_STANDARDS.md` — تدوین‌نشده
+7. `SECURITY_REQUIREMENTS.md` — تدوین‌نشده
+8. `DEVELOPMENT_ROADMAP.md` — تدوین‌نشده
+9. `ARENA_EXECUTION_RULES.md` — تدوین‌نشده
+
+### اسناد همراه دیتابیس
+
+1. `schema_v0.3.1_candidate_r3.prisma` — ۸۶۲ خط، ۴۵ مدل، ۴ Enum
+2. `TRIGGER_CONTRACT_T1_T6_v0.3.1_DRAFT.md` — قرارداد اصلی (۲۳۷ خط)
+3. `TRIGGER_CONTRACT_T1_T6_R2_ADDENDUM_v0.3.1_DRAFT.md` — الحاقیه R2 (۴۹ خط)
+4. `R3_T1_T6_CONTRACT_AUDIT_v0.3.1_DRAFT.md` — ممیزی R3 (۱۲۵ خط)
+5. `TRIGGER_CONTRACT_T1_T6_UNIFIED_v0.3.1_R3_DRAFT.md` — ۴۱۰ خط
+6. `TRIGGER_CONTRACT_T1_T6_UNIFIED_v0.3.1_R3.1_DRAFT.md` — ۵۱۲ خط
+7. `TRIGGER_CONTRACT_T1_T6_UNIFIED_v0.3.1_R3.1.1_DRAFT.md` — ۶۰۰+ خط
+8. `TRIGGER_CONTRACT_T1_T6_UNIFIED_v0.3.1_R3.2_DRAFT.md` — ۵۸۹ خط
+9. `TRIGGER_CONTRACT_T1_T6_UNIFIED_v0.3.1_R3.2.1_DRAFT.md` — ۶۰۱ خط
+10. `TRIGGER_CONTRACT_T1_T6_UNIFIED_v0.3.1_R3.2.2_DRAFT.md` — در حال تدوین
+11. `TRIGGER_CONTRACT_T1_T6_UNIFIED_CHANGELOG_v0.3.1_R3.2.1_DRAFT.md` — ۹۱ خط
+12. `POSTGRESQL_ACCEPTANCE_TEST_PLAN_T1_T6_R3.2.1_DRAFT.md` — ۶۳ خط
+13. `SCHEMA_IMPACT_REGISTER_R3_TO_NEXT_DRAFT.md` — ۵۰ خط (SI-01 تا SI-16)
+14. `R3.2.1_CROSS_REFERENCE_REPORT_DRAFT.md` — ۵۵ خط
+15. `R3.2.1_PACKAGE_BUILD_MANIFEST.md`
+16. `R3.2.2 Corrective Addendum B (Revised Draft)` — متن گفتگو
+17. `R3.2.2 — الحاقیه R3.2.2` — متن گفتگو
+
+### گزارش‌های ممیزی
+
+1. `R3.1_INDEPENDENT_AUDIT_DRAFT.md`
+2. `FINAL_REVIEW_UNIFIED_T1_T6_R3_DRAFT.md` — ۱۴ یافته (CR-01 تا CR-14)
+3. `R3.2_INDEPENDENT_AUDIT_DRAFT.md` — ۱۳۹ خط، ۸ یافته (R32-01 تا R32-08)
+4. `R3.2.1_INDEPENDENT_FINAL_AUDIT_DRAFT.md` — ۵ یافته (R321-01 تا R321-05)
+5. `R3.2.2_ADVERSARIAL_AUDIT_DRAFT.md` — ۱۰ یافته (R322-A01 تا R322-A10)
+6. ممیزی مستقل دوم R3.2.2 — ۱۲ یافته (R322-B01 تا R322-B12)
+
+---
+
+## پیوست ب — خلاصه تاریخچه نسخه‌ها
+
+| نسخه | تاریخ | تغییرات اصلی |
+|------|-------|---------------|
+| v0.1 | — | نسخه اولیه گزارش |
+| v0.2 | ۱۵ دسامبر ۲۰۲۶ | گزارش جامع اولیه |
+| v0.3 | ۱۵ دسامبر ۲۰۲۶ | اصلاحات ساختاری، Snapshot سفارش، نسخه‌بندی محتوا |
+| v0.3.1 | ۱۵ دسامبر ۲۰۲۶ | بازبینی فنی، ۲۰ اصلاح DB-001 تا DB-020 |
+| R3 (Schema) | ۱۶ دسامبر ۲۰۲۶ | ۸۶۲ خط، ۴۵ مدل، ۴ Enum؛ ۵ لنگر مرکب |
+| R3.1 | ۱۶ دسامبر ۲۰۲۶ | CR-01 تا CR-14؛ UC-12 تا UC-25 |
+| R3.1.1 | ۱۶ دسامبر ۲۰۲۶ | R31-01 تا R31-12؛ UC-26 تا UC-37 |
+| R3.2 | ۱۶ دسامبر ۲۰۲۶ | R32-01 تا R32-08؛ UC-38 تا UC-43 |
+| R3.2.1 | ۱۶ دسامبر ۲۰۲۶ | R321-01 تا R321-05؛ UC-44 تا UC-51 |
+| R3.2.2 | ۱۶ دسامبر ۲۰۲۶ | R322-A01 تا R322-A10؛ R322-B01 تا R322-B12؛ UC-52 تا UC-78 |
+
+---
+
+**پایان گزارش جامع پروژه Education Marketplace**
+
+**وضعیت نهایی:** پروژه در مرحله طراحی و مستندسازی است. Schema R3 بدون تغییر. هیچ Prisma Validation، SQL Migration، PostgreSQL Test یا Broker Integration انجام نشده. Freeze/Production Approval صادر نشده. سه مانع فنی (PLP، Sequence Conformance، Physical Lock Graph) باز باقی می‌مانند.
